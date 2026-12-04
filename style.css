@@ -23,3 +23,30 @@ body,button,input,textarea,select{font-family:"Times New Roman",Times,"Liberatio
 
 /* International edition — accessible language selector and subtle motion */
 .workspace-actions{display:flex;align-items:center;gap:16px;flex:none}.language-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--panel);align-items:center;flex:none}.language-switch button{font-family:inherit;font-size:13px;font-weight:bold;min-width:32px;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,transform .2s}.language-switch button[aria-pressed=true]{background:var(--accent);color:#101722}.language-switch button:hover:not([aria-pressed=true]){color:var(--text);background:var(--panel2)}.language-switch button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.form-status{color:var(--accent);font-weight:bold}.form-note a{color:var(--blue);overflow-wrap:anywhere}#send-message:disabled{opacity:.65;cursor:wait}.thanks-page{padding:24px;display:grid;place-items:center;min-height:100svh}.thanks-panel{max-width:620px;display:grid;gap:18px;text-align:center;justify-items:center;padding:clamp(20px,5vw,48px)}.thanks-panel img{object-fit:contain;border-radius:12px}.thanks-panel h1{font-size:clamp(26px,4vw,42px);line-height:1.15}.panel,.metric,.job,.project,.cert,.skill-card{transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}.view-enter .metric,.view-enter .project,.view-enter .job,.view-enter .cert{animation:subtle-rise .4s ease both}.view-enter article:nth-child(2){animation-delay:.04s}.view-enter article:nth-child(3){animation-delay:.08s}.view-enter article:nth-child(4){animation-delay:.12s}.view-enter article:nth-child(5){animation-delay:.16s}@keyframes subtle-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}@media(hover:hover){.metric:hover,.job:hover,.project:hover,.cert:hover{border-color:var(--accent);transform:translateY(-2px)}}@media(max-width:650px){.workspace-top{flex-wrap:wrap;padding-block:8px;gap:8px}.workspace-actions{gap:8px}.language-switch button{min-width:28px;padding:5px;font-size:12px}.workspace-title{flex:1 1 100%}.workspace-actions{width:100%;justify-content:space-between}}@media(prefers-reduced-motion:reduce){.view-enter .metric,.view-enter .project,.view-enter .job,.view-enter .cert{animation:none!important}.panel,.metric,.job,.project,.cert,.skill-card,.language-switch button{transition:none!important}}
+
+
+/* Career: chronological, one full-width card per row at every viewport. */
+#experience .timeline {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+#experience .job {
+  display: grid;
+  grid-template-columns: minmax(180px, 24%) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 2.5vw, 40px);
+  padding: clamp(20px, 2.3vw, 32px);
+  border-top: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+#experience .job-date { padding-top: 3px; }
+#experience .job-body { min-width: 0; }
+#experience .job-body p { max-width: 100ch; }
+#experience .job-body details { margin-top: 14px; }
+#experience .job-body details ul { max-width: 100ch; }
+@media (max-width: 850px) {
+  #experience .timeline { gap: 12px; }
+  #experience .job { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; }
+  #experience .job-date { flex-direction: row; align-items: center; flex-wrap: wrap; padding: 0; }
+}
