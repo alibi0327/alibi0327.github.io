@@ -1229,6 +1229,11 @@ const translations = {
   "The portfolio structure has changed: name, specialization or work experience is missing."
  ]
 };
+Object.assign(translations, {
+ "Обо мне": ["Мен туралы", "About"],
+ "Квалификация": ["Біліктілік", "Qualifications"],
+ "Дополнительные навыки и инструменты": ["Қосымша дағдылар мен құралдар", "Additional skills and tools"]
+});
 const I18N = (() => {
   const supported=['ru','kk','en'];
   let lang='ru';
