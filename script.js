@@ -9,7 +9,7 @@ const projectCases = {
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const root=document.documentElement, theme=$('#theme'), menu=$('#menu'), nav=$('#main-nav');
-function syncTheme(){const light=root.dataset.theme==='light';theme.textContent=light?'☾':'☼';theme.setAttribute('aria-label',I18N.t(light?'Включить тёмную тему':'Включить светлую тему'));theme.title=theme.getAttribute('aria-label');$('meta[name="theme-color"]').content=light?'#f8f7f3':'#0e141c';}
+function syncTheme(){const light=root.dataset.theme==='light';theme.textContent=light?'☾':'☼';theme.setAttribute('aria-label',I18N.t(light?'Включить тёмную тему':'Включить светлую тему'));theme.title=theme.getAttribute('aria-label');$('meta[name="theme-color"]').content=light?'#f3f5f8':'#0d1520';}
 syncTheme();theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('alibi-theme',root.dataset.theme)}catch(e){}syncTheme()});
 function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label',I18N.t('Открыть меню'));menu.textContent='☰'}
 menu.addEventListener('click',()=>{if(nav.classList.contains('open'))closeMenu();else{nav.classList.add('open');menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label',I18N.t('Закрыть меню'));menu.textContent='×'}});$$('#main-nav a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus()}});document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu()});
@@ -17,21 +17,10 @@ const sections=$$('main>section[id]'), links=$$('#main-nav a'), progress=$('#pro
 function updateScroll(){queued=false;const scroll=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?Math.min(100,scroll/max*100):0)+'%';topBtn.classList.toggle('show',scroll>400)}
 function queueScroll(){if(!queued){queued=true;requestAnimationFrame(updateScroll)}}
 window.addEventListener('scroll',queueScroll,{passive:true});window.addEventListener('resize',queueScroll);
-const groups={home:['home','about'],experience:['experience'],portfolio:['portfolio','digital'],skills:['skills','certificates'],contact:['contact']};
-function groupOf(id){return Object.keys(groups).find(k=>groups[k].includes(id))||'home'}
-function showView(id,moveFocus=false){
- const target=sections.find(s=>s.id===id)||sections[0], group=groupOf(target.id), changed=activeView!==group;
- activeView=group;
- for(const s of sections){s.hidden=!groups[group].includes(s.id);s.classList.remove('view-enter');if(changed&&!s.hidden)s.classList.add('view-enter')}
- for(const a of links){if(a.dataset.view===group)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
- closeMenu();
- if(moveFocus){target.setAttribute('tabindex','-1');target.focus({preventScroll:true})}
- if(target.id===group)window.scrollTo({top:0,behavior:'instant'});else target.scrollIntoView({block:'start',behavior:'instant'});
- queueScroll();
-}
-root.classList.add('minimal-ready');
+function showView(id,moveFocus=false){const target=sections.find(s=>s.id===id)||sections[0];if(activeView===target.id)return;activeView=target.id;for(const s of sections){s.hidden=s!==target;s.classList.remove('view-enter')}target.classList.add('view-enter');for(const a of links){if(a.hash==='#'+activeView){a.setAttribute('aria-current','page');$('#view-title').textContent=a.textContent.trim()}else a.removeAttribute('aria-current')}window.scrollTo({top:0,behavior:'instant'});if(moveFocus){target.setAttribute('tabindex','-1');target.focus({preventScroll:true})}queueScroll();closeMenu()}
+root.classList.add('dashboard-ready');
 showView(location.hash.slice(1));window.addEventListener('hashchange',()=>showView(location.hash.slice(1),true));
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.hash.slice(1);if(!sections.some(s=>s.id===id))return;e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);showView(id,true)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.hash.slice(1);if(!sections.some(s=>s.id===id))return;e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);if(activeView===id)window.scrollTo({top:0,behavior:'smooth'});else showView(id,true);});
 window.addEventListener('popstate',()=>showView(location.hash.slice(1),true));
 topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
 const filters=$$('.filters button'), cards=$$('#portfolio .project');filters.forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.filter;filters.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));let n=0;cards.forEach(c=>{const visible=f==='all'||c.dataset.category===f;c.hidden=!visible;if(visible){n++;c.classList.remove('reveal');requestAnimationFrame(()=>c.classList.add('reveal'))}});$('#filter-count').textContent=I18N.count(n,cards.length);queueScroll()}));$('#filter-count').textContent=I18N.count(cards.length,cards.length);
@@ -39,7 +28,7 @@ const modal=$('#projectModal');let lastTrigger;$$('.project-more').forEach(b=>b.
 
 const form = $('#contact-form'), send = $('#send-message'), formStatus = $('#form-status');
 function syncFormLanguage(){form.elements._subject.value=I18N.t('Сообщение с портфолио');form.elements._next.value=new URL('thanks.html?lang='+I18N.lang, 'https://alibi0327.github.io/').href;}
-function syncLanguage(){syncTheme();menu.setAttribute('aria-label',I18N.t(nav.classList.contains('open')?'Закрыть меню':'Открыть меню'));$('#filter-count').textContent=I18N.count(cards.filter(c=>!c.hidden).length,cards.length);syncFormLanguage();if(modal.open)modal.close();}
+function syncLanguage(){syncTheme();menu.setAttribute('aria-label',I18N.t(nav.classList.contains('open')?'Закрыть меню':'Открыть меню'));$('#view-title').textContent=links.find(a=>a.hash==='#'+activeView)?.textContent.trim()||'';$('#filter-count').textContent=I18N.count(cards.filter(c=>!c.hidden).length,cards.length);syncFormLanguage();if(modal.open)modal.close();}
 document.addEventListener('languagechange',syncLanguage);
 $$('[data-lang]').forEach(b=>b.addEventListener('click',()=>I18N.set(b.dataset.lang)));
 I18N.set(I18N.lang);
