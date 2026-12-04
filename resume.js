@@ -34,7 +34,7 @@ function parse(doc) {
     skills:all(doc,'#skills .competency-list > div').map(s=>({title:val(s,'b'),summary:val(s,'small')})),
     tools:all(doc,'#skills .toolbox .chips span').map(content),
     education:val(doc,'#certificates .section-head > p') || val(doc,'#about .info-box p'),
-    projects:all(doc,'#portfolio .project').map(p=>({title:val(p,'h3'),summary:val(p,'.project-body > p'),result:val(p,'.project-bottom strong'),href:url(p.querySelector('.project-bottom a')?.getAttribute('href'))})),
+    projects:all(doc,'#portfolio .project, #digital .project').map(p=>({title:val(p,'h3'),summary:val(p,'.project-body > p'),result:val(p,'.project-bottom strong'),href:url(p.querySelector('.project-bottom a')?.getAttribute('href'))})),
     certs:all(doc,'#certificates .cert').map(c=>({title:val(c,'h3'),summary:val(c,'.cert-body p'),href:url(c.querySelector('.cert-body a')?.getAttribute('href'))}))};
 }
 function el(tag,text,cls){const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;}
