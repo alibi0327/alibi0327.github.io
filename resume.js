@@ -22,11 +22,11 @@ function url(value) {
 function parse(doc) {
   const name = val(doc, '#home h1');
   const title = val(doc, '#home .hero-copy h2');
-  const jobs = all(doc, '#experience .job').map(j => ({date:val(j,'.date'),current:val(j,'.current'),title:val(j,'h3'),company:val(j,'h4'),summary:val(j,'.job-body > p'),details:[...new Set(all(j,'details li').map(content).filter(Boolean))]}));
+  const jobs = all(doc, '#experience .job').map(j => ({date:val(j,'.date'),current:val(j,'.current'),title:val(j,'h3'),company:val(j,'h4'),sites:all(j,'.employer-site').map(a=>({label:content(a).replace(/\s*↗$/,''),href:url(a.getAttribute('href'))})).filter(a=>a.href),summary:val(j,'.job-body > p'),details:[...new Set(all(j,'details li').map(content).filter(Boolean))]}));
   if (!name || !title || !jobs.length) throw new Error('Структура портфолио изменилась: не найдены имя, специализация или опыт работы.');
   const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href');
   const portfolio = url(canonical || './');
-  return {name,title,portfolio,photo:url(doc.querySelector('#home .portrait img')?.getAttribute('src')),
+  return {name,title,portfolio,photo:url(doc.querySelector('#home .portrait img')?.getAttribute('src')),photoFallback:url(doc.querySelector('#home .portrait img')?.getAttribute('data-fallback')),
     location:val(doc,'#contact .location'),
     contacts:all(doc,'#contact .contact-info > a').map(a=>({label:val(a,'span'),text:val(a,'strong'),href:url(a.getAttribute('href'))})),
     profile:all(doc,'#about .profile-copy > p').map(content),
@@ -48,10 +48,10 @@ function render(){
   const contacts=add(identity,'div',null,'contacts');if(d.location)add(contacts,'span',d.location);
   d.contacts.filter(c=>c.text && c.label!=='WhatsApp').forEach(c=>link(contacts,c.text,c.href));
   if(d.portfolio)link(contacts,new URL(d.portfolio).hostname,d.portfolio);
-  if(d.photo){const img=add(header,'img');img.src=d.photo;img.alt=d.name;img.width=90;img.height=110;}
+  if(d.photo){const img=add(header,'img');img.alt=d.name;img.width=90;img.height=110;if(d.photoFallback)img.addEventListener('error',()=>{img.src=d.photoFallback;},{once:true});img.src=d.photo;}
   if(d.profile.length){const s=section('Профессиональный профиль');d.profile.forEach(p=>add(s,'p',p));}
   if(d.metrics.length){const metrics=add(cv,'div',null,'metrics');d.metrics.forEach(m=>{const item=add(metrics,'div',null,'metric');add(item,'strong',m.number);add(item,'span',m.label);});}
-  const work=section('Опыт работы');d.jobs.forEach(j=>{const item=add(work,'article',null,'entry');add(item,'div',j.date+(j.current?' · '+j.current:''),'date');add(item,'h3',j.title);add(item,'p',j.company,'company');if(j.summary)add(item,'p',j.summary);if(full&&j.details.length){const ul=add(item,'ul');j.details.forEach(t=>add(ul,'li',t));}});
+  const work=section('Опыт работы');d.jobs.forEach(j=>{const item=add(work,'article',null,'entry');add(item,'div',j.date+(j.current?' · '+j.current:''),'date');add(item,'h3',j.title);const employer=add(item,'p',j.company,'company');j.sites.forEach(site=>{employer.append(document.createTextNode(' · '));link(employer,site.label,site.href);});if(j.summary)add(item,'p',j.summary);if(full&&j.details.length){const ul=add(item,'ul');j.details.forEach(t=>add(ul,'li',t));}});
   if(d.skills.length){const s=section('Ключевые компетенции');const list=add(s,'div',null,'skills');d.skills.forEach(x=>{const item=add(list,'div',null,'skill');add(item,'strong',x.title);add(item,'p',x.summary);});}
   if(d.tools.length)add(section('Технологии и инструменты'),'p',d.tools.join(' · '));
   if(d.projects.length){const s=section('Реализованные проекты');const list=add(s,'div',null,'projects');d.projects.forEach(p=>{const item=add(list,'article',null,'entry project');const h=add(item,'h3');link(h,p.title,p.href);if(full&&p.summary)add(item,'p',p.summary);if(p.result)add(item,'p',p.result,'result');});}
