@@ -23,7 +23,7 @@ function parse(doc) {
   const name = val(doc, '#home h1');
   const title = val(doc, '#home .hero-copy h2');
   const jobs = all(doc, '#experience .job').map(j => ({date:val(j,'.date'),current:val(j,'.current'),title:val(j,'h3'),company:val(j,'h4'),sites:all(j,'.employer-site').map(a=>({label:content(a).replace(/\s*↗$/,''),href:url(a.getAttribute('href'))})).filter(a=>a.href),summary:val(j,'.job-body > p'),details:[...new Set(all(j,'details li').map(content).filter(Boolean))]}));
-  if (!name || !title || !jobs.length) throw new Error('Структура портфолио изменилась: не найдены имя, специализация или опыт работы.');
+  if (!name || !title || !jobs.length) throw new Error(I18N.t('Структура портфолио изменилась: не найдены имя, специализация или опыт работы.'));
   const canonical = doc.querySelector('link[rel="canonical"]')?.getAttribute('href');
   const portfolio = url(canonical || './');
   return {name,title,portfolio,photo:url(doc.querySelector('#home .portrait img')?.getAttribute('src')),photoFallback:url(doc.querySelector('#home .portrait img')?.getAttribute('data-fallback')),
@@ -40,7 +40,7 @@ function parse(doc) {
 function el(tag,text,cls){const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;}
 function add(parent,tag,text,cls){const node=el(tag,text,cls);parent.append(node);return node;}
 function link(parent,text,href){if(!href){parent.append(document.createTextNode(text));return;}const a=add(parent,'a',text);a.href=href;return a;}
-function section(title){const s=add(cv,'section');add(s,'h2',title);return s;}
+function section(title){const s=add(cv,'section');add(s,'h2',I18N.t(title));return s;}
 function render(){
   if(!data)return;const d=data, full=format.value==='full';cv.replaceChildren();
   const header=add(cv,'header',null,'cv-header');const identity=add(header,'div',null,'identity');
@@ -56,20 +56,23 @@ function render(){
   if(d.tools.length)add(section('Технологии и инструменты'),'p',d.tools.join(' · '));
   if(d.projects.length){const s=section('Реализованные проекты');const list=add(s,'div',null,'projects');d.projects.forEach(p=>{const item=add(list,'article',null,'entry project');const h=add(item,'h3');link(h,p.title,p.href);if(full&&p.summary)add(item,'p',p.summary);if(p.result)add(item,'p',p.result,'result');});}
   if(d.education||d.certs.length){const s=section('Образование и сертификаты');if(d.education)add(s,'p',d.education);if(d.certs.length){const list=add(s,'ul',null,'certs');d.certs.forEach(c=>{const li=add(list,'li');link(li,c.title,c.href);if(full&&c.summary)add(li,'p',c.summary);});}}
-  add(cv,'footer','Сформировано из портфолио · '+new Intl.DateTimeFormat('ru-RU',{dateStyle:'long'}).format(new Date()),'cv-footer');
+  add(cv,'footer',I18N.t('Сформировано из портфолио')+' · '+new Intl.DateTimeFormat(I18N.locale,{dateStyle:'long'}).format(new Date()),'cv-footer');
   cv.hidden=false;document.title='CV — '+d.name;
 }
 async function load(){
-  data=null;cv.hidden=true;printBtn.disabled=true;format.disabled=true;reloadBtn.disabled=true;statusEl.textContent='Загрузка актуальных данных портфолио…';statusEl.classList.remove('error');
+  data=null;cv.hidden=true;printBtn.disabled=true;format.disabled=true;reloadBtn.disabled=true;statusEl.textContent=I18N.t('Загрузка актуальных данных портфолио…');statusEl.classList.remove('error');
   try{
     const response=await fetch(source,{cache:'no-store',credentials:'same-origin'});
     if(!response.ok)throw new Error('HTTP '+response.status);
-    data=parse(new DOMParser().parseFromString(await response.text(),'text/html'));render();
-    statusEl.textContent='Данные загружены с сайта: '+new Date().toLocaleString('ru-RU')+'. Для PDF выберите «Сохранить как PDF» в окне печати.';
+    const doc=new DOMParser().parseFromString(await response.text(),'text/html');I18N.apply(doc);data=parse(doc);render();
+    statusEl.textContent=I18N.t('Данные загружены с сайта:')+' '+new Date().toLocaleString(I18N.locale)+'. '+I18N.t('Для PDF выберите «Сохранить как PDF» в окне печати.');
     format.disabled=false;printBtn.disabled=false;
-  }catch(error){statusEl.classList.add('error');statusEl.textContent='Не удалось сформировать актуальное CV. '+(location.protocol==='file:'?'Откройте портфолио на GitHub Pages или через локальный HTTP-сервер.':'Проверьте подключение и нажмите «Обновить данные». '+error.message);}
+  }catch(error){statusEl.classList.add('error');statusEl.textContent=I18N.t('Не удалось сформировать актуальное CV.')+' '+(location.protocol==='file:'?I18N.t('Откройте портфолио на GitHub Pages или через локальный HTTP-сервер.'):I18N.t('Проверьте подключение и нажмите «Обновить данные».')+' '+error.message);}
   finally{reloadBtn.disabled=false;}
 }
 format.addEventListener('change',render);reloadBtn.addEventListener('click',load);
 printBtn.addEventListener('click',async()=>{if(!data)return;printBtn.disabled=true;try{await Promise.all([...cv.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));await document.fonts.ready;window.print();}finally{printBtn.disabled=false;}});
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>I18N.set(b.dataset.lang)));
+I18N.set(I18N.lang);
+document.addEventListener('languagechange',load);
 load();

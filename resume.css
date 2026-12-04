@@ -7,3 +7,4 @@
 
 /* Shared portfolio typography */
 body,button,select,input,textarea{font-family:"Times New Roman",Times,"Liberation Serif",serif}
+.language-switch{display:inline-flex;gap:3px;border:1px solid #b9c4cf;border-radius:7px;padding:3px;flex:none}.language-switch button{font:inherit;font-size:13px;color:#183e60;background:white;border:0;padding:5px 8px;border-radius:4px;cursor:pointer}.language-switch button[aria-pressed=true]{color:white;background:#183e60}.toolbar-actions{flex-wrap:wrap}
